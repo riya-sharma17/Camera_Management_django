@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Video Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: white;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 60px auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-weight: 400;
+            letter-spacing: 1px;
+            margin-bottom: 50px;
+        }
+
+        /* Upload Section */
+        .upload-box {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 35px;
+            border-radius: 18px;
+            backdrop-filter: blur(12px);
+            text-align: center;
+            margin-bottom: 50px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        input[type="file"] {
+            margin-bottom: 20px;
+            padding: 8px;
+        }
+
+        .upload-btn {
+            background: linear-gradient(45deg, #00c6ff, #0072ff);
+            border: none;
+            padding: 12px 28px;
+            border-radius: 30px;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 114, 255, 0.4);
+        }
+
+        /* Video Card */
+        .video-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 25px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+            margin-bottom: 40px;
+        }
+
+        /* Perfect 16:9 Ratio */
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%; /* 16:9 */
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .video-wrapper video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain; /* shows full video */
+            background: black;
+        }
+
+        .delete-btn {
+            margin-top: 20px;
+            background: linear-gradient(45deg, #ff4b5c, #c31432);
+            border: none;
+            padding: 10px 24px;
+            border-radius: 30px;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        .delete-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 75, 92, 0.4);
+        }
+
+        .empty-text {
+            text-align: center;
+            opacity: 0.7;
+            margin-top: 40px;
+        }
+
+        @media(max-width: 768px) {
+            .container {
+                width: 95%;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🎥 Video Management Dashboard</h1>
+
+    <div class="upload-box">
+        <form method="POST" enctype="multipart/form-data" action="{% url 'upload_video' %}">
+            {% csrf_token %}
+            <input type="file" name="video_file" required>
+            <br>
+            <button type="submit" class="upload-btn">Upload Video</button>
+        </form>
+    </div>
+
+    {% for video in videos %}
+        <div class="video-card">
+            <div class="video-wrapper">
+                <video controls>
+                    <source src="{{ video.video_file.url }}" type="video/mp4">
+                </video>
+            </div>
+
+            <div style="text-align:center;">
+                <a href="{% url 'delete_video' video.id %}">
+                    <button class="delete-btn">Delete</button>
+                </a>
+            </div>
+        </div>
+    {% empty %}
+        <p class="empty-text">No videos uploaded yet.</p>
+    {% endfor %}
+
+</div>
+
+</body>
+</html>
